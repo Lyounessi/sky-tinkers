@@ -1,11 +1,15 @@
 import { panel } from './panel'
-import { Game, gap, goal, tick } from './game'
+import { camera } from './camera'
+import { parseWorld } from './world'
+import steps from './sky-steps.json'
+import { Game, tick } from './game'
 import { illustrator } from './art'
 
-const game = new Game()
+const offlineDemo = new URLSearchParams(location.search).get('world')==='sky-steps'
+const game = new Game(offlineDemo ? parseWorld(steps) : undefined)
 const canvas = document.querySelector('canvas')!
 const draw = illustrator(canvas)
-const sync=panel(game)
+const sync=panel(game,offlineDemo)
 
 let quality = 1
 let slowFrames = 0
@@ -42,10 +46,10 @@ function frame(now:number) {
     canvas.getContext('2d')!.setTransform(ratio,0,0,ratio,0,0)
   }
   const {x,y} = game.archie.position
-  const scale = Math.min(w/750,h/570)
-  const target = game.phase === 'ready' ? 0 : x*.14
+  const {left,right}=game.world.bounds
+  const target = game.phase === 'ready' ? 0 : (x-(left+right)/2)*.14
   pan += (target-pan)*(1-Math.exp(-dt/240))
-  draw(w,h,now/1000,scale,pan,x,y,gap,goal,game.machine,game.phase)
+  draw(w,h,now/1000,camera(game.world,w,h,{x:pan,y:0}),x,y,game.world,game.machine,game.phase)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

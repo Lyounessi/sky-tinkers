@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "sky-steps",
+  "name": "Sky Steps",
+  "bounds": {
+    "left": -500,
+    "right": 500,
+    "top": -360,
+    "bottom": 300
+  },
+  "environment": {
+    "gravity": 0.8,
+    "wind": -2
+  },
+  "spawn": {
+    "x": -340,
+    "y": -62
+  },
+  "portal": {
+    "x": 335,
+    "y": -10,
+    "width": 44,
+    "height": 100
+  },
+  "objects": [
+    {
+      "id": "west",
+      "type": "island",
+      "x": -340,
+      "y": 0,
+      "width": 240,
+      "height": 80
+    },
+    {
+      "id": "center",
+      "type": "island",
+      "x": -40,
+      "y": 60,
+      "width": 200,
+      "height": 120
+    },
+    {
+      "id": "east",
+      "type": "island",
+      "x": 300,
+      "y": 90,
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "beam",
+      "type": "platform",
+      "x": -180,
+      "y": -30,
+      "width": 80,
+      "height": 20
+    },
+    {
+      "id": "post",
+      "type": "obstacle",
+      "x": 420,
+      "y": 10,
+      "width": 20,
+      "height": 60
+    },
+    {
+      "id": "span",
+      "type": "platform",
+      "x": 105,
+      "y": 10,
+      "width": 90,
+      "height": 20
+    }
+  ],
+  "rules": {
+    "left": -145,
+    "right": 360,
+    "top": -220,
+    "bottom": 90,
+    "budget": 16,
+    "maxParts": 12,
+    "maxLinks": 16,
+    "maxSize": 200,
+    "maxPower": 3,
+    "maxMass": 25,
+    "allowed": [
+      "box",
+      "wheel",
+      "balloon",
+      "motor",
+      "rope",
+      "spring",
+      "axle"
+    ]
+  }
+}

@@ -5,7 +5,9 @@ A community physics puzzle game. Create a challenge, invent a solution in words,
 - M1 — Physics prototype. The First Crossing is a sample puzzle with two floating islands, one gap and an offline bridge.
 - M2 — Archie and Gemini invention engine. Reuse the validated blueprint compiler across all spaces. Require 16 stable, faithful designs in 20 live trials and one winning design. See VALIDATION.md.
 - M3 — The Lab and AI puzzle creation. Describe puzzles in conversation, customize environments and obstacles visually, define objectives and restrictions, invent machines and test them.
-- M4 — Creator testing, drafts and submission. Save work and prove a puzzle can be completed before submission.
+  - M3.1A (gates A and B) - Versioned puzzle data, draft and playable checks, dynamic illustrated terrain, camera transforms and deterministic simulation. Compare First Crossing and Sky Steps offline.
+  - Later Lab work - Editing tools, history, persistence and mode transitions require separate approval. Keep creator and player inventions private and separate from puzzle definitions.
+- M4 — Creator testing, drafts and submission. Save work and prove a puzzle can be completed before submission. Reserve publishable validation for creator verification here.
 - M5 — Proving Grounds. Play unpublished challenges, approve or reject them, give useful feedback and earn Sparks.
 - M6 — Sky World. Explore published puzzles, invent personal solutions, earn stars and discover creators.
 - M7 — Polish, deployment and submission. Check devices, privacy, performance, quotas and moderation. Verify official requirements, deadline, repository, live link and public demo before submission.

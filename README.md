@@ -43,3 +43,11 @@ The API and browser share web/level.json and web/samples.json. Keep these files 
 ## Authorized live validation only
 
 After explicit approval, restart PowerShell following any setx changes. In terminal 1 stop the offline API, set `$env:GEMINI_MODEL = Read-Host "Enter an available Gemini Flash model ID"` and restart the same uvicorn command. The backend needs the existing Windows GEMINI_API_KEY. Follow VALIDATION.md. Only previews labeled Gemini count. Stop the server after testing.
+
+## Offline world checks (M3.1A)
+
+With Vite running, open the printed URL with `/?world=sky-steps` appended to the origin. This fixture hides the invention form and runs without the API. Press Run and watch Archie cross three islands at different heights. Reset and repeat. Use the root URL for the original puzzle.
+
+From PowerShell in `web`, run `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run build` and `npm.cmd run e2e -- --project="chromium-*"`. The browser tests intercept invention requests.
+
+The v1 puzzle format is defined and validated in `web/world.ts`. See `web/sky-steps.json` for a complete document. Coordinates are centers in world units, positive Y down. World bounds are absolute. Blueprint coordinates and construction limits are relative to the ground at Archie's spawn. Gravity drives Matter.js and wind drives balloon drift. Drafts can have null spawn and portal or empty terrain. Play requires supported spawn, valid geometry and a separate portal. Solvability verification belongs to M4. Store private solutions separately.

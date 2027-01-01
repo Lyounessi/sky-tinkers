@@ -1,7 +1,7 @@
 import { Game } from './game'
 import { samples } from './machine'
 
-export function panel(game:Game) {
+export function panel(game:Game,offlineDemo=false) {
   const form=document.querySelector('form')!
   const input=document.querySelector('input')!
   const examples=document.querySelector('select')!
@@ -17,7 +17,7 @@ export function panel(game:Game) {
   function sync() {
     const ready=game.phase==='ready'
     title.textContent=messages[game.phase]
-    form.hidden=!ready
+    form.hidden=offlineDemo || !ready
     button('fallback').hidden=!backup || busy
     run.disabled=!ready || busy
     reset.disabled=busy
@@ -49,7 +49,7 @@ export function panel(game:Game) {
   form.onsubmit=async event=>{
     event.preventDefault()
     const description=input.value.trim()
-    if(busy || !description || game.phase!=='ready') return
+    if(offlineDemo || busy || !description || game.phase!=='ready') return
     input.blur()
     busy=true
     sync()

@@ -1,25 +1,31 @@
 import Matter from 'matter-js'
-import level from './level.json'
-import { compile, samples, type Machine } from './machine'
+import { crossing, parseWorld, type World } from './world'
+import { compileForWorld, samples, type Machine } from './machine'
 
 const { Bodies, Body, Composite, Engine, Query } = Matter
 export const tick = 1000 / 60
-export const {gap,goal} = level
 export type Phase = 'ready' | 'running' | 'won' | 'fell' | 'stuck'
 
 export class Game {
   engine = Engine.create()
-  archie = Bodies.circle(level.start, -22, 22, { friction: 0 })
-  portal = Bodies.rectangle(goal, -50, 36, 100, { isStatic: true, isSensor: true })
+  readonly world:World
+  archie:Matter.Body
+  portal:Matter.Body
   machine?: Machine
   phase: Phase = 'ready'
 
-  constructor(machine?:Machine) {
-    this.engine.gravity.y=level.gravity
+  constructor(input:World=crossing, blueprint:unknown=null) {
+    const world=this.world=parseWorld(input)
+    const {spawn,portal}=world
+    const machine=blueprint===null ? undefined : compileForWorld(blueprint,world)
+    this.archie=Bodies.circle(spawn.x,spawn.y,22,{friction:0})
+    this.portal=Bodies.rectangle(portal.x,portal.y,portal.width,portal.height,
+      {isStatic:true,isSensor:true})
+    this.engine.gravity.y=world.environment.gravity
     Body.setInertia(this.archie, Infinity)
-    const islands = [-1, 1].map(side =>
-      Bodies.rectangle(side * (gap + 155), 50, 310, 100, { isStatic: true }))
-    Composite.add(this.engine.world, [...islands, this.archie, this.portal])
+    const terrain=world.objects.map(o=>Bodies.rectangle(o.x,o.y,o.width,o.height,
+      {isStatic:true,label:o.id}))
+    Composite.add(this.engine.world, [...terrain, this.archie, this.portal])
     this.machine=machine
     if (!machine) return
     Body.setPosition(this.archie,machine.spawn)
@@ -35,7 +41,7 @@ export class Game {
 
   replace(input:unknown) {
     if(this.phase!=='ready') return
-    this.swap(new Game(input===null ? undefined : compile(input)))
+    this.swap(new Game(this.world,input))
   }
 
   private swap(next:Game) {
@@ -57,11 +63,12 @@ export class Game {
       Body.setVelocity(this.archie, { x: 3.4, y: this.archie.velocity.y })
     Engine.update(this.engine, tick)
     if (Query.collides(this.archie, [this.portal]).length) this.phase = 'won'
-    else if (this.archie.position.y > 245) this.phase = 'fell'
-    else if (this.engine.timing.timestamp>=12000 || this.archie.position.y < -450) this.phase='stuck'
+    else if (this.archie.position.y > this.world.bounds.bottom) this.phase = 'fell'
+    else if (this.engine.timing.timestamp>=12000 || this.archie.position.y < this.world.bounds.top
+      || this.archie.position.x < this.world.bounds.left || this.archie.position.x > this.world.bounds.right) this.phase='stuck'
   }
 
   reset(keep=false) {
-    this.swap(new Game(keep && this.machine ? compile(this.machine.bp) : undefined))
+    this.swap(new Game(this.world,keep ? this.machine?.bp : null))
   }
 }
