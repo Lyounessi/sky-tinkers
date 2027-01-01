@@ -28,11 +28,23 @@ bridge.onclick = () => { game.toggle(); sync() }
 run.onclick = () => { game.run(); sync(); reset.focus({preventScroll:true}) }
 reset.onclick = () => { game.reset(); sync() }
 
+let quality = 1
+let slowFrames = 0
 let previous = performance.now()
 let elapsed = 0
 let pan = 0
 function frame(now:number) {
+  if (now - previous < 15) {
+    requestAnimationFrame(frame)
+    return
+  }
   const dt = Math.min(now-previous,100)
+  // Reduce pixel work on sustained frame drops. Physics stays at 60 Hz.
+  slowFrames = Math.max(0, slowFrames + (dt > 24 ? 1 : -1))
+  if (slowFrames >= 20) {
+    quality = Math.max(.65,quality - .15)
+    slowFrames = 0
+  }
   previous = now
   elapsed += dt
   const before = game.phase
@@ -44,7 +56,7 @@ function frame(now:number) {
 
   const w = canvas.clientWidth
   const h = canvas.clientHeight
-  const ratio = Math.min(devicePixelRatio,2)
+  const ratio = Math.min(devicePixelRatio,2,Math.sqrt(2100000 / Math.max(1,w*h))) * quality
   if(canvas.width !== Math.round(w*ratio) || canvas.height !== Math.round(h*ratio)) {
     canvas.width = Math.round(w*ratio)
     canvas.height = Math.round(h*ratio)
@@ -54,7 +66,9 @@ function frame(now:number) {
   const scale = Math.min(w/750,h/570)
   const target = game.phase === 'ready' ? 0 : x*.14
   pan += (target-pan)*(1-Math.exp(-dt/240))
-  bridge.style.top = game.parts.length || scale < .95 ? `calc(54% + ${35+scale*28}px)` : '54%'
+  const top = game.parts.length || scale < .95 ? h*.54 + 29 + scale*24 : h*.54
+  const placement = Math.round(Math.min(top,h-91)) + 'px'
+  if (bridge.style.top !== placement) bridge.style.top = placement
   draw(w,h,now/1000,scale,pan,x,y,gap,goal,!!game.parts.length,game.phase)
   requestAnimationFrame(frame)
 }
