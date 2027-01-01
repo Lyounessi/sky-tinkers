@@ -218,10 +218,10 @@ export function illustrator(canvas: HTMLCanvasElement) {
     portal(0,t)
     c.restore()
     if(machine) {
-      for(const {bodyA,bodyB,l} of machine.links) {
+      for(const {bodyA,bodyB,l,joint} of machine.links) {
         c.beginPath()
-        c.moveTo(bodyA.position.x,bodyA.position.y)
-        c.lineTo(bodyB.position.x,bodyB.position.y)
+        c.moveTo(bodyA.position.x+joint.pointA.x,bodyA.position.y+joint.pointA.y)
+        c.lineTo(bodyB.position.x+joint.pointB.x,bodyB.position.y+joint.pointB.y)
         c.strokeStyle=l.kind==='spring'?'#50738b':'#743f29'
         c.lineWidth=l.kind==='rope'?3:6
         if(l.kind==='spring') c.setLineDash([4,2])

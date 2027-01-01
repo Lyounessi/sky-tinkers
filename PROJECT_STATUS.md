@@ -1,6 +1,30 @@
 # Sky Tinkers project status
 
-January 1, 2027 | M3.1A | codex/m3-1a-world-engine
+January 1, 2027 | M3.V | codex/m3-v-cinematic-renderer
+
+## Echoes of Aether - M3.V visual review
+
+The Awakening is an opt-in offline experiment. Archie carries the memories of an engineer. AURA helps him reach a ruined observatory. The 3D renderer consumes puzzle geometry and runtime physics separately. The default renderer remains available until independent approval.
+
+Expedition introduces the fiction. Workshop, The Lab, Proving Grounds, Unknown Skies and Challenge a Friend are future destinations. No publishing, accounts or social services were added. Live generation remains suspended.
+
+The Chromium captures in docs/review show a procedural interpretation. Remaining art needs include a weathered modular workshop and observatory kit with 1K color, normal and roughness maps, a 512px masked foliage atlas, and hand-painted 512px balloon and robot surface details. Preserve current collider and joint origins.
+
+### PR 4 revision
+
+- The Cloud ferry now uses three upper-deck attachment points at -64, 0 and 64. The rider stays centered between the outer balloons. Each 120-unit rope pulls only when taut. Both renderers draw the moving anchors. The default crossing reached the portal on tick 271 with peak tilt 11.67 degrees. The deck remains free to rotate. A zero-lift control cannot win.
+- AURA labels local samples in the input and preview. Gemini remains disabled. Canvas remains the default and the fallback when WebGL 2 is unavailable.
+- Portrait framing brings the ledges closer and scales Archie's silhouette about his feet. Screenshots 08 and 09 show the same run before and after rotation from 360 x 800 to 800 x 360. These are Chromium viewport checks. Physical devices remain untested.
+- Low quality uses simpler lighting, fewer geometry segments, fewer cloud sprites and vegetation details, more batching and no multisample antialiasing. At 1100 x 620 CSS pixels with a 698 x 393 buffer, Chromium SwiftShader went from 188 to 126 draw calls, 141,288 to 54,004 triangles and 4.33 to 10.88 FPS. Each sample used 24 idle frame intervals after 65 warmup intervals. Hardware targets remain unverified.
+
+### M3.V verification
+
+- 20 Vitest and 24 mocked API tests passed. TypeScript and the production build passed. Starlette emitted one existing deprecation warning.
+- The Chromium suite exercises the original Canvas flow, Sky Steps, WebGL, offline AURA, touch targets, rotation, repeated retry resource counts and Canvas fallback.
+
+## Next milestone - M3.H - Player onboarding and Home Universe
+
+Planned only. Introduce account creation and display names, guest access, player profiles and an interactive home universe. The planned destinations are Expedition, The Lab, Proving Grounds and Open World. M3.H has not started.
 
 ## Current progress
 
@@ -15,7 +39,7 @@ The original car spawns correctly. Blueprint x coordinates are relative to the s
 
 ## M3.1A - Dynamic World Engine and Camera Foundations
 
-Gates A and B are implemented for review. Stop here pending approval. No new dependencies or API changes.
+Gates A and B merged in PR #3, including seated portal validation. No new dependencies or API changes.
 
 - Puzzle JSON v1 carries stable terrain IDs, bounds, environment, spawn, portal and invention restrictions. The loader rejects unknown fields, including embedded solution data. Keep creator and player blueprints separate from puzzle definitions.
 - Draft validation permits missing objectives (null) and empty terrain. Playable validation requires supported spawn, separate portal and nonoverlapping geometry. M4 will own publishable validation and creator verification.
@@ -24,7 +48,7 @@ Gates A and B are implemented for review. Stop here pending approval. No new dep
 
 ### Checks
 
-- 15 web tests and 24 mocked API tests passed. Type checking and production build passed. One Starlette deprecation warning remains.
+- 18 web tests and 24 mocked API tests passed. Type checking and production build passed. One Starlette deprecation warning remains.
 - Chromium covers the original invention flow and Sky Steps across five viewport sizes. Real-device checks remain pending.
 
 ## Later Lab work (not authorized yet)

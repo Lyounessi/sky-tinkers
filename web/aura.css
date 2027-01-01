@@ -1,0 +1,28 @@
+body.cinematic{background:#172d30;color:#fff5dc;font-family:"Segoe UI",sans-serif}
+#aura .mission{position:absolute;left:2.6%;top:3%;font-size:clamp(18px,2vw,30px);line-height:1.5;text-shadow:0 1px 6px #000,0 1px 16px #000}
+#aura .mission small{display:block;font-size:clamp(10px,1.05vw,16px);letter-spacing:.29em}
+#aura .dock{position:absolute;bottom:calc(5% + var(--lift,0px));left:50%;transform:translateX(-50%);width:min(94%,525px);display:grid;justify-items:center;gap:8px}
+#aura .entry,#aura .actions,#aura .choices{display:flex;align-items:center;justify-content:center;gap:5px}
+#aura .entry,#aura .choices,#aura .actions button,#aura [role=status]:not(:empty){
+ background:linear-gradient(120deg,#253f45e8,#0b232bf2);border:1px solid #c4e9de99;border-radius:12px;
+ box-shadow:0 4px 20px #04141d66,inset 0 0 0 3px #9ae9de15;padding:3px 10px}
+#aura .entry{width:100%;padding:3px 6px}
+#aura input,#aura button{min-width:44px;min-height:44px;background:none;color:#f7f6e9;border:0;box-shadow:none;font:400 16px "Segoe UI",sans-serif;padding:6px}
+#aura input{flex:1;min-width:0;width:0}
+#aura input::placeholder{color:#e0e9e8}
+#aura .voice{font-size:13px;letter-spacing:.15em;display:flex;align-items:center;gap:13px}
+#aura i{width:3px;height:22px;background:#6dfaff;box-shadow:-6px 0 0 -0.4px #61efeb,6px 0 0 -0.4px #61efeb,0 0 12px cyan;margin:0 9px}
+#aura .invent{color:#85fff6;font-size:20px}
+#aura button:focus-visible{background:#47666a;outline:1px solid #90ede5;outline-offset:2px}
+#aura .actions button{padding:5px 21px}
+#aura .choices{flex-wrap:wrap}
+#aura [role=status]:not(:empty){padding:7px 15px}
+#aura [hidden],#aura .actions:not(:has(button:not([hidden]))){display:none}
+@media(max-width:500px){#aura .dock{bottom:calc(4% + var(--lift,0px))}#aura .voice{font-size:11px;gap:5px}#aura .entry{gap:0}#aura .mission{left:5%;top:5%}}
+@media(max-height:480px){#aura .dock{bottom:calc(2% + var(--lift,0px))}#aura .mission{font-size:16px}}
+
+body.cinematic:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 54%,#03131770 110%),radial-gradient(ellipse 45% 24% at top left,#080f14d6,transparent)}
+#aura{position:absolute;inset:0;z-index:2}
+
+#aura .voice small{display:block;font-size:10px;letter-spacing:.025em;color:#9cf2ea;white-space:nowrap}
+@media(max-width:500px){#aura .entry input{font-size:14px;padding:2px}#aura .voice{padding:2px}}

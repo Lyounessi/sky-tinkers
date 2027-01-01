@@ -60,3 +60,42 @@ test('Cloud ferry tows Archie across the gap and into the portal',()=>{
   expect(g.archie.position.x-start).toBeGreaterThan(400)
   expect(g.phase).toBe('won')
 })
+
+test('ferry carries a seated rider upright throughout the crossing and retry',()=>{
+  const game=new Game(undefined,samples.balloon)
+  for(let attempt=0;attempt<2;attempt++){
+    const machine=game.machine!
+    const deck=machine.bodies.get(machine.bp.seat!)!
+    const start=deck.position.x
+    expect(machine.links.map(l=>l.joint.pointA.x)).toEqual([-64,0,64])
+    expect(deck.isStatic).toBe(false)
+    expect(Number.isFinite(deck.inertia)).toBe(true)
+    game.run()
+    let peak=0,overGap=false
+    for(let i=0;i<720 && game.phase==='running';i++){
+      const before={...deck.position}
+      game.step()
+      peak=Math.max(peak,Math.abs(deck.angle))
+      expect(Math.hypot(deck.position.x-before.x,deck.position.y-before.y)).toBeLessThan(10)
+      const rider=game.archie.position
+      expect(rider.y).toBeLessThan(deck.position.y-25)
+      expect(Math.abs(rider.x-deck.position.x)).toBeLessThan(12)
+      if(Math.abs(deck.position.x)<10 && deck.position.y<-20)overGap=true
+    }
+    expect(overGap).toBe(true)
+    expect(peak).toBeLessThan(Math.PI/12)
+    expect(peak).toBeGreaterThan(.01)
+    expect(deck.position.x-start).toBeGreaterThan(400)
+    expect(game.phase).toBe('won')
+    game.reset(true)
+  }
+})
+
+test('an unpowered ferry cannot deliver Archie',()=>{
+  const bp=structuredClone(samples.balloon)
+  for(const part of bp.parts)part.power=0
+  const game=new Game(undefined,bp)
+  game.run()
+  for(let i=0;i<720;i++)game.step()
+  expect(game.phase).not.toBe('won')
+})
