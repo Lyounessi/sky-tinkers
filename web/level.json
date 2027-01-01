@@ -1,0 +1,30 @@
+{
+  "start": -260,
+  "goal": 255,
+  "gap": 100,
+  "gravity": 1,
+  "left": -145,
+  "right": 360,
+  "top": -220,
+  "bottom": 90,
+  "budget": 16,
+  "maxParts": 12,
+  "maxLinks": 16,
+  "maxSize": 200,
+  "maxPower": 3,
+  "maxMass": 25,
+  "density": {
+    "wood": 0.001,
+    "metal": 0.002,
+    "fabric": 0.00025
+  },
+  "allowed": [
+    "box",
+    "wheel",
+    "balloon",
+    "motor",
+    "rope",
+    "spring",
+    "axle"
+  ]
+}

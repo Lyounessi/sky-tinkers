@@ -7,10 +7,23 @@
 <canvas aria-hidden="true"></canvas>
 <header><strong>⚙ Sky Tinkers</strong><span>01 &nbsp; / &nbsp; The First Crossing</span></header>
 <main>
-  <h1 role="status">Get Bolt to the portal</h1>
-  <button id="bridge" aria-pressed="false">＋ Place bridge</button>
+  <h1 role="status">Get Archie to the portal</h1>
+  <form>
+    <select aria-label="Example prompts">
+      <option value="">Ideas</option>
+      <option>Build a wooden bridge across the gap.</option>
+      <option>Build a car with two powered wheels.</option>
+      <option>Float a platform with three balloons.</option>
+      <option>Launch Archie with a spring.</option>
+    </select>
+    <input required maxlength="400" aria-label="Describe an invention" placeholder="Invent a machine�" enterkeyhint="go">
+    <button id="build">Build</button>
+    <button type="button" id="fallback" hidden>Use fallback</button>
+  </form>
+  <output aria-live="polite"></output>
 </main>
 <footer>
+  <button id="remove" hidden>Remove</button>
   <button id="reset">↺ &nbsp;Reset</button>
   <button id="run">▶ &nbsp;Run</button>
 </footer>

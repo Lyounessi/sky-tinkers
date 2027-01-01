@@ -1,3 +1,4 @@
+import type { Machine } from './machine'
 import type { Phase } from './game'
 
 const ink = '#392931'
@@ -164,7 +165,7 @@ export function illustrator(canvas: HTMLCanvasElement) {
   }
 
   return (w:number,h:number,t:number,scale:number,pan:number,x:number,y:number,
-    gap:number,goal:number,bridge:boolean,phase:Phase) => {
+    gap:number,goal:number,machine:Machine|undefined,phase:Phase) => {
     c.lineJoin='round'
     c.fillStyle=gradient(0,h,'#459ece','#99e1ec','#ffe9bd','#ffa578')
     c.fillRect(0,0,w,h)
@@ -192,12 +193,39 @@ export function illustrator(canvas: HTMLCanvasElement) {
     island(-gap-155,t)
     island(gap+155,t)
     portal(goal,t)
-    if(bridge) {
-      box(-gap,0,2*gap,22,4,'#693a29',3)
-      for(let i=0;i<10;i++) {
-        const u=-gap+i*gap/5
-        box(u,-2,gap/5,18,3,i%2?'#db883e':'#f6ae56',2)
-        oval(u+10,8,2,2,ink)
+    if(machine) {
+      for(const {bodyA,bodyB,l} of machine.links) {
+        c.beginPath()
+        c.moveTo(bodyA.position.x,bodyA.position.y)
+        c.lineTo(bodyB.position.x,bodyB.position.y)
+        c.strokeStyle=l.kind==='spring'?'#50738b':'#743f29'
+        c.lineWidth=l.kind==='rope'?3:6
+        if(l.kind==='spring') c.setLineDash([4,2])
+        c.stroke()
+        c.setLineDash([])
+      }
+      for(const p of machine.bp.parts) {
+        const body=machine.bodies.get(p.id)!
+        c.save()
+        c.translate(body.position.x,body.position.y)
+        c.rotate(body.angle)
+        const r=p.w/2, half=p.h/2
+        if(p.kind==='wheel') {
+          oval(0,0,r,r,ink)
+          gear(0,0,r*.83,0)
+        } else if(p.kind==='balloon') {
+          oval(0,0,r,r,'#e85932',2)
+          oval(0,0,r*.45,r,cream)
+          box(-5,r-3,10,6,2,gold,1)
+        } else {
+          const count=Math.ceil(p.w/21), width=p.w/count
+          for(let i=0;i<count;i++) {
+            const u=i*width-r
+            box(u,-half,width,p.h,3,p.material==='metal'?'#7599ad':i%2?'#db883e':'#f6ae56',2)
+            oval(u+width/2,0,2,2,ink)
+          }
+        }
+        c.restore()
       }
     }
     robot(x,y,t,phase)

@@ -1,39 +1,56 @@
-import { test, expect } from '../web/node_modules/@playwright/test'
+import {test,expect} from '../web/node_modules/@playwright/test'
+import samples from '../web/samples.json'
 
-test('cross in both orientations and keep state through rotation', async ({page}, info) => {
-  const {width,height} = page.viewportSize()!
-  const original = {width,height}
-  const rotated = {width:height,height:width}
-  await page.goto('/')
-  const status = page.getByRole('status')
-  async function press(name: RegExp) {
-    const button = page.getByRole('button', { name })
+test('invent, rotate, ride and retry offline',async({page},info)=>{
+  test.setTimeout(90000)
+  const {width,height}=page.viewportSize()!
+  const input=page.getByRole('textbox')
+  const title=page.locator('h1')
+  let calls=0
+  await page.route('**/invent',async route=>{
+    calls++
+    if(calls===1) return route.fulfill({json:{source:'gemini',blueprint:samples.car}})
+    if(calls===2) return route.fulfill({json:{source:'gemini',blueprint:samples.bridge}})
+    return route.abort()
+  })
+  async function press(name:string) {
+    const button=page.getByRole('button',{name})
     await expect(button).toBeInViewport({ratio:1})
-    const box = await button.boundingBox()
+    const box=await button.boundingBox()
     expect(Math.min(box!.width,box!.height)).toBeGreaterThanOrEqual(44)
-    if (info.project.use.hasTouch) await button.tap()
-    else if (width === 1366) await button.click()
+    if(info.project.use.hasTouch) await button.tap()
+    else if(width===1366) await button.click()
     else await button.press('Enter')
   }
-
-  for (const size of [original,rotated]) {
-    await page.setViewportSize(size)
-    await press(/Run/)
-    await expect(status).toContainText('Bolt fell')
-    await press(/Reset/)
-    await press(/Place bridge/)
-    await press(/Remove bridge/)
-    await press(/Place bridge/)
-    await press(/Run/)
-    await expect(status).toHaveText('Bolt made it!')
-    await press(/Reset/)
-    await expect(status).toContainText('Get Bolt')
-  }
-  await press(/Place bridge/)
-  await page.setViewportSize(original)
-  await expect(page.getByRole('button',{name:/Remove bridge/})).toBeVisible()
-  await press(/Run/)
-  await expect(status).toHaveText('Go, Bolt!')
-  await page.setViewportSize(rotated)
-  await expect(status).toHaveText('Bolt made it!')
+  await page.goto('/')
+  await press('Run')
+  await expect(title).toContainText('Archie fell')
+  await press('Reset')
+  if(info.project.use.hasTouch) await input.tap()
+  await input.fill('Build a car')
+  await press('Build')
+  await expect(page.locator('output')).toContainText('Gemini · Brass buggy')
+  await press('Run')
+  await expect(title).toContainText('Go, Archie')
+  await press('Reset')
+  await expect(page.locator('output')).toContainText('Brass buggy')
+  await page.locator('select').selectOption({index:1})
+  await expect(input).toHaveValue(/bridge/)
+  await press('Build')
+  await expect(page.locator('output')).toContainText('Gemini · Wooden bridge')
+  await press('Run')
+  await page.setViewportSize({width:height,height:width})
+  await expect(title).toHaveText('Archie made it!',{timeout:15000})
+  await press('Reset')
+  await press('Build')
+  await expect(page.locator('output')).toContainText('Preview kept')
+  await press('Remove')
+  await press('Build')
+  await expect(page.locator('output')).toContainText('Fallback · Wooden bridge')
+  await press('Run')
+  await expect(title).toHaveText('Archie made it!',{timeout:15000})
+  await press('Reset')
+  await page.setViewportSize({width,height})
+  await press('Run')
+  await expect(title).toHaveText('Archie made it!',{timeout:15000})
 })
