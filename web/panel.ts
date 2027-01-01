@@ -80,7 +80,7 @@ export function panel(game:Game) {
       if(game.machine) {
         backup=sample
         label='Design failed. Preview kept.'
-        button('fallback').textContent='Use fallback � '+sample.name
+        button('fallback').textContent='Use fallback · '+sample.name
       } else {
         game.replace(sample)
         label='Fallback · '+sample.name

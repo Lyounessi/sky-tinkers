@@ -86,7 +86,14 @@ export function compile(input:unknown, rules=level) {
   function drive() {
     for(const p of bp.parts) {
       const body=bodies.get(p.id)!
-      if(p.kind==='balloon') Body.applyForce(body,body.position,{x:0,y:-Math.min(p.power,body.mass*8)*.001})
+      if(p.kind==='balloon') {
+        // Air drag approaches the level wind speed. Tension pulls the load.
+        const drift=Math.max(-1,Math.min(1,(rules.wind-body.velocity.x)*.2))
+        Body.applyForce(body,body.position,{
+          x:drift*body.mass*.001,
+          y:-Math.min(p.power,body.mass*8)*.001
+        })
+      }
     }
     for(const {bodyA,bodyB,l,joint,stiffness} of links) {
       if(l.kind==='motor') {

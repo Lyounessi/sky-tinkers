@@ -81,3 +81,39 @@ def test_bad_request(mock):
         assert client.post("/invent", json={"description": text}).status_code == 422
     assert client.post("/invent", content=b"x"*17000).status_code == 413
     mock.assert_not_called()
+
+
+def test_clients_share_ceiling_but_not_individual_quota(monkeypatch, mock):
+    monkeypatch.setattr(main, "LIMIT", 1)
+    monkeypatch.setattr(main, "GLOBAL_LIMIT", 2)
+
+    def build(host, spoof):
+        peer = TestClient(main.app, client=(host, 5000))
+        return peer.post("/invent", json={"description": "Build a car"},
+                         headers={"X-Forwarded-For": spoof}).json()["source"]
+
+    assert build("192.0.2.1", "a") == "gemini"
+    assert build("192.0.2.1", "b") == "fallback"
+    assert build("192.0.2.2", "a") == "gemini"
+    assert build("192.0.2.3", "c") == "fallback"
+    assert mock.await_count == 2
+
+
+def test_rolling_expiry(monkeypatch):
+    monkeypatch.setattr(main, "LIMIT", 1)
+    monkeypatch.setattr(main, "GLOBAL_LIMIT", 2)
+    assert main.admit("a", 0)
+    assert main.admit("b", 30)
+    assert not main.admit("a", 59)
+    assert main.admit("a", 60)
+    assert not main.admit("b", 61)
+    assert main.admit("c", 90)
+
+
+def test_guide_uses_local_geometry():
+    level = dict(main.LEVEL, start=-310, gap=75, goal=280, budget=7, allowed=["box"])
+    guide = main.design_guide(level)
+    rules = json.loads(guide.split("Rules: ")[1])
+    assert (rules["gapLeft"], rules["gapRight"], rules["portalX"]) == (235, 385, 590)
+    assert rules["budget"] == 7 and rules["allowed"] == ["box"]
+    assert "x=160" not in guide and "(260,9)" not in guide

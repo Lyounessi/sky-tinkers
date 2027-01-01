@@ -36,9 +36,9 @@ Open http://localhost:5173 or the URL printed by Vite. For a phone on trusted Wi
 
 ## Architecture and limits
 
-Vite proxies POST /invent to localhost:8000. FastAPI accepts a description up to 400 characters and an optional validated previous blueprint. The server limits requests to 16 KiB, uses a process-wide rolling generation quota and retries one transient failure. Keep the API private. Tests mock the provider.
+Vite proxies POST /invent to localhost:8000. FastAPI accepts a description up to 400 characters and an optional validated previous blueprint. The server limits requests to 16 KiB, allows 10 generations per client IP (INVENT_PER_MINUTE) and 60 total per process (INVENT_GLOBAL_PER_MINUTE) in a rolling minute and retries one transient failure. Keep the API private. Vite overwrites the forwarded IP. Only trust the local proxy in Uvicorn. Tests mock the provider.
 
-The API and browser share web/level.json and web/samples.json. Keep these files alongside the API. Coordinates use the starting surface as origin with positive y down. Boxes, wheels and balloons become bodies. Motors and passive axles connect wheels to boxes. Ropes pull only under tension and springs use a rest length. A seat physically attaches Archie to a moving box. A null seat allows walking and contact launches. Success requires portal collision. Designs can fail the puzzle even if safe. Fallback selection maps wheel and lift descriptions to samples and defaults to the bridge.
+The API and browser share web/level.json and web/samples.json. Keep these files alongside the API. Coordinates use the starting surface as origin with positive y down. Boxes, wheels and balloons become bodies. Motors and passive axles connect wheels to boxes. Level wind pushes the balloons and the ropes tow the Cloud ferry. Ropes pull only under tension and springs use a rest length. A seat physically attaches Archie to a moving box. A null seat allows walking and contact launches. Success requires portal collision. Designs can fail the puzzle even if safe. Fallback selection maps wheel and lift descriptions to samples and defaults to the bridge.
 
 ## Authorized live validation only
 

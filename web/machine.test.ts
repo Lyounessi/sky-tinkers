@@ -43,3 +43,20 @@ test('spring and unsafe inputs',()=>{
   bp.links[0].b='missing'
   expect(()=>compile(bp)).toThrow()
 })
+
+test('Cloud ferry tows Archie across the gap and into the portal',()=>{
+  const g=new Game()
+  g.replace(samples.balloon)
+  g.run()
+  const start=g.archie.position.x
+  let crossed=false
+  for(let i=0;i<720 && g.phase==='running';i++){
+    const x=g.archie.position.x
+    g.step()
+    expect(Math.abs(g.archie.position.x-x)).toBeLessThan(10)
+    if(Math.abs(g.archie.position.x)<5 && g.archie.position.y<-40) crossed=true
+  }
+  expect(crossed).toBe(true)
+  expect(g.archie.position.x-start).toBeGreaterThan(400)
+  expect(g.phase).toBe('won')
+})
