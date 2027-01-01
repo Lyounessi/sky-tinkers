@@ -1,0 +1,148 @@
+{
+  "bridge": {
+    "name": "Wooden bridge",
+    "seat": null,
+    "parts": [
+      {
+        "id": "deck",
+        "kind": "box",
+        "material": "wood",
+        "x": 260,
+        "y": 9,
+        "w": 200,
+        "h": 18,
+        "power": 0,
+        "fixed": true
+      }
+    ],
+    "links": []
+  },
+  "car": {
+    "name": "Brass buggy",
+    "seat": "deck",
+    "parts": [
+      {
+        "id": "deck",
+        "kind": "box",
+        "material": "wood",
+        "x": 0,
+        "y": -51,
+        "w": 118,
+        "h": 18,
+        "power": 0,
+        "fixed": false
+      },
+      {
+        "id": "p0",
+        "kind": "wheel",
+        "material": "fabric",
+        "x": -40,
+        "y": -20,
+        "w": 40,
+        "h": 40,
+        "power": 0,
+        "fixed": false
+      },
+      {
+        "id": "p1",
+        "kind": "wheel",
+        "material": "fabric",
+        "x": 40,
+        "y": -20,
+        "w": 40,
+        "h": 40,
+        "power": 0,
+        "fixed": false
+      }
+    ],
+    "links": [
+      {
+        "a": "deck",
+        "b": "p0",
+        "kind": "motor",
+        "power": 0.18,
+        "length": 0
+      },
+      {
+        "a": "deck",
+        "b": "p1",
+        "kind": "motor",
+        "power": 0.18,
+        "length": 0
+      }
+    ]
+  },
+  "balloon": {
+    "name": "Cloud ferry",
+    "seat": "deck",
+    "parts": [
+      {
+        "id": "deck",
+        "kind": "box",
+        "material": "wood",
+        "x": 0,
+        "y": -9,
+        "w": 152,
+        "h": 18,
+        "power": 0,
+        "fixed": false
+      },
+      {
+        "id": "p0",
+        "kind": "balloon",
+        "material": "fabric",
+        "x": -58,
+        "y": -151,
+        "w": 44,
+        "h": 44,
+        "power": 1.82,
+        "fixed": false
+      },
+      {
+        "id": "p1",
+        "kind": "balloon",
+        "material": "fabric",
+        "x": 0,
+        "y": -151,
+        "w": 44,
+        "h": 44,
+        "power": 1.82,
+        "fixed": false
+      },
+      {
+        "id": "p2",
+        "kind": "balloon",
+        "material": "fabric",
+        "x": 58,
+        "y": -151,
+        "w": 44,
+        "h": 44,
+        "power": 1.82,
+        "fixed": false
+      }
+    ],
+    "links": [
+      {
+        "a": "deck",
+        "b": "p0",
+        "kind": "rope",
+        "power": 0,
+        "length": 142
+      },
+      {
+        "a": "deck",
+        "b": "p1",
+        "kind": "rope",
+        "power": 0,
+        "length": 142
+      },
+      {
+        "a": "deck",
+        "b": "p2",
+        "kind": "rope",
+        "power": 0,
+        "length": 142
+      }
+    ]
+  }
+}
