@@ -7,9 +7,9 @@ export function isles(f:Forge,scene:Node3,w:World,halo:ReturnType<typeof horizon
   const rng=random(42)
   const land=group(scene)
   function vine(p:Node3,x:number,y:number,z:number,h:number){
-    for(let i=0;i<h;i+=4){
+    for(let i=0;i<h;i+=f.low?8:4){
       const dx=x+Math.sin(i*.1+z+x)*3
-      rod(p,moss,dx,y-i,z,.65,6)
+      rod(p,moss,dx,y-i,z,.65,f.low?10:6)
       bud(p,rng()<.6?moss:leaf,dx+rng()*6-3,y-i,z+1,1+rng()*2,2+rng()*3,1.4).rotation.z=rng()*2-1
     }
   }
@@ -44,7 +44,7 @@ export function isles(f:Forge,scene:Node3,w:World,halo:ReturnType<typeof horizon
         chip(g,j%2?coal:rock,x+rng()*dx*.43,-20-rng()*60,31,8+rng()*13,12+rng()*18,9+rng()*12).rotation.z=rng()*.5
         chip(g,moss,x+rng()*dx*.45,-5-rng()*13,34,4+rng()*6,5,4)
       }
-      for(let j=0;j<21;j++){
+      for(let j=0;j<(f.low?8:21);j++){
         const u=x+(rng()-.5)*dx,z=rng()<.5?32:-21-rng()*42
         bud(g,rng()<.6?moss:leaf,u,1,z,1+rng(),1+rng()*5,1.5).rotation.z=rng()*2-1
         if(rng()<.15)chip(g,gold,u,4,z,1.3,1,1.4)
@@ -79,7 +79,7 @@ export function isles(f:Forge,scene:Node3,w:World,halo:ReturnType<typeof horizon
   }
   for(let j=0;j<4;j++){
     const path=new T.CatmullRomCurve3([new T.Vector3(-165,194,39),new T.Vector3(-77,138+j*12,40),new T.Vector3(31,209,44)])
-    f.mesh(shop,f.own(new T.TubeGeometry(path,22,1.3,6,false)),iron,0,0,0)
+    f.mesh(shop,f.own(new T.TubeGeometry(path,f.low?10:22,1.3,f.low?4:6,false)),iron,0,0,0)
   }
   for(const x of [-112,-14]){
     const h=x===-14?140:112
@@ -120,7 +120,7 @@ export function isles(f:Forge,scene:Node3,w:World,halo:ReturnType<typeof horizon
   }
   rod(temple,bronze,49,233,0,16,9);rod(temple,gold,49,247,0,2,26)
   for(let j=0;j<8;j++){
-    const shell=f.own(new T.SphereGeometry(76,8,9,j*pi/4,.76,0,j%3===0?.74:1.42))
+    const shell=f.own(new T.SphereGeometry(76,f.low?4:8,f.low?5:9,j*pi/4,.76,0,j%3===0?.74:1.42))
     f.mesh(temple,shell,j%2?teal:bronze,49,155,0)
   }
   const atlas=group(scene,p.x+32*temple.scale.x,-p.y-p.height/2+85*temple.scale.x,-29)

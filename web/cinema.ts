@@ -6,9 +6,9 @@ import type { Game } from './game'
 import type { Machine } from './machine'
 
 export function cinema(canvas:HTMLCanvasElement,game:Game,context:WebGL2RenderingContext){
-  const renderer=new T.WebGLRenderer({canvas,context,antialias:true})
-  const scene=new T.Scene(), f=forge()
   const low=new URLSearchParams(location.search).get('quality')==='low'
+  const renderer=new T.WebGLRenderer({canvas,context,antialias:!low})
+  const scene=new T.Scene(), f=forge(low)
   const camera=new T.PerspectiveCamera(34,1,1,50000)
   const {bounds,spawn}=game.world
   const width=bounds.right-bounds.left
@@ -31,7 +31,7 @@ export function cinema(canvas:HTMLCanvasElement,game:Game,context:WebGL2Renderin
   const animate=explorer(f,scene)
   const rng=random(81)
   const dust=f.group(scene,cx,cy,0)
-  for(let i=0;i<95;i++)f.bud(dust,f.lamp,rng()*800-400,rng()*480-240,rng()*300-190,.6,.85,.54)
+  for(let i=0;i<(low?30:95);i++)f.bud(dust,f.lamp,rng()*800-400,rng()*480-240,rng()*300-190,.6,.85,.54)
   f.batch(dust)
   let previous:Machine|undefined,device:ReturnType<typeof assembly>|undefined
   let lift=0,focus=cx,up=cy,pw=0,ph=0
@@ -47,14 +47,14 @@ export function cinema(canvas:HTMLCanvasElement,game:Game,context:WebGL2Renderin
         device=previous?assembly(f,scene,previous):undefined
       }
       device?.update()
-      animate(game,t);environment(t);bg.update(t)
+      animate(game,t,w<h);environment(t);bg.update(t)
       dust.position.x=cx+Math.sin(t*.17)*42;dust.position.y=cy+Math.cos(t*.32)*12
       const pos=game.archie.position,aspect=w/h
       const follow=game.phase==='ready'?0:aspect<.8?.32:.09
       const ease=1-Math.exp(-dt/280)
       focus+=(cx+(pos.x-cx)*follow-focus)*ease
       up+=(cy+(-pos.y-cy)*follow-up)*ease
-      const height=Math.max((bounds.bottom-bounds.top)*.56,width*.96/aspect)
+      const height=Math.max((bounds.bottom-bounds.top)*.56,width*(aspect<.8?.82:.96)/aspect)
       const overhead=game.machine?.bp.parts.some(p=>p.kind==='balloon')?Math.max(0,270-height*.54):0
       lift+=(overhead-lift)*ease
       const distance=height/(2*Math.tan(17*Math.PI/180))

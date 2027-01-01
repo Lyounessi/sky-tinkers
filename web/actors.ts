@@ -5,7 +5,6 @@ import {T,pi,type Forge,type Node3} from './forge'
 export function explorer(f:Forge,scene:Node3){
   const {group,box,rod,oval,ring,line,gold,iron,dark,bronze,glow,red}=f
   const root=group(scene)
-  root.scale.set(1.13,1.08,1.08)
   const body=group(root,0,-4,0)
   const head=group(body,0,14,0)
   head.rotation.y=-.8
@@ -50,12 +49,15 @@ export function explorer(f:Forge,scene:Node3){
       limbs.push({arm,side,upper,lower})
     }
   }
-  return (game:Game,t:number)=>{
+  return (game:Game,t:number,portrait:boolean)=>{
+    // Enlarge the silhouette about the soles without changing the physics.
+    const size=portrait?1.25:1
+    root.scale.set(1.13*size,1.08*size,1.08)
     const {position,velocity}=game.archie
     const ride=!!game.machine?.bp.seat,win=game.phase==='won',fall=velocity.y>3
     const walking=!ride && !fall && game.phase==='running'
     const cycle=Math.sin(position.x*.26)
-    root.position.set(position.x,-position.y,6)
+    root.position.set(position.x,-position.y+22*(size-1),6)
     const deck=game.machine?.bodies.get(game.machine.bp.seat??'')
     root.rotation.z=deck && !fall?-deck.angle:0
     body.position.y=-2.8+(walking?Math.abs(cycle)*1.5:Math.sin(t*3)*.4)
@@ -77,12 +79,12 @@ export function assembly(f:Forge,scene:Node3,m:Machine){
     const g=group(root)
     const r=p.w/2
     if(p.kind==='balloon'){
-      for(let j=0;j<12;j++){
+      for(let j=0;j<12;j+=f.low?2:1){
         const a=j*pi/6
         const gore=group(g)
         gore.rotation.y=a
-        oval(gore,j%2?cloth:cream,0,0,r*.48,r*.32,r,r*.52)
-        for(let k=-2;k<=2;k++){
+        oval(gore,(f.low?j/2:j)%2?cloth:cream,0,0,r*.48,r*(f.low?.55:.32),r,r*.52)
+        for(let k=-2;k<=2;k+=f.low?2:1){
           const theta=k*.4
           box(gore,wood,r*.252*Math.cos(theta),r*Math.sin(theta),r*.958*Math.cos(theta),2.1,.72,1.8)
         }
@@ -118,23 +120,23 @@ export function assembly(f:Forge,scene:Node3,m:Machine){
     return {g,body:m.bodies.get(p.id)!}
   })
   const a=new T.Vector3(),b=new T.Vector3()
-  const links=m.links.map(({bodyA,bodyB,l})=>{
+  const links=m.links.map(({bodyA,bodyB,l,joint})=>{
     const g=group(root)
     if(l.kind==='spring'){
       for(let i=0;i<24;i++)line(g,iron,.9,i%2?3:-3,i/24-.5,0,i%2?-3:3,(i+1)/24-.5,0)
       f.batch(g)
     }else rod(g,l.kind==='rope'?oak:iron,0,0,0,l.kind==='rope'?1.1:2,1)
     const ends=[0,1].map(()=>ring(root,gold,0,0,0,3,1))
-    return {g,bodyA,bodyB,ends}
+    return {g,bodyA,bodyB,ends,joint}
   })
   return {root,update(){
     for(const {g,body} of parts){
       g.position.set(body.position.x,-body.position.y,0)
       g.rotation.z=-body.angle
     }
-    for(const {g,bodyA,bodyB,ends} of links){
-      a.set(bodyA.position.x,-bodyA.position.y,1)
-      b.set(bodyB.position.x,-bodyB.position.y,1)
+    for(const {g,bodyA,bodyB,ends,joint} of links){
+      a.set(bodyA.position.x+joint.pointA.x,-bodyA.position.y-joint.pointA.y,1)
+      b.set(bodyB.position.x+joint.pointB.x,-bodyB.position.y-joint.pointB.y,1)
       f.align(g,a,b)
       ends[0].position.copy(a);ends[1].position.copy(b)
       ends[0].position.z=ends[1].position.z=13

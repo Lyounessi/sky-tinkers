@@ -10,7 +10,7 @@ const game = new Game(offlineDemo ? parseWorld(steps) : undefined)
 const canvas = document.querySelector('canvas')!
 async function start(){
 if(new URLSearchParams(location.search).get('renderer')==='3d'){
-  const context=canvas.getContext('webgl2',{antialias:true,alpha:false})
+  const context=canvas.getContext('webgl2',{antialias:new URLSearchParams(location.search).get('quality')!=='low',alpha:false})
   if(context){
     const [{cinema},{aura}]=await Promise.all([import('./cinema'),import('./aura')])
     const view=cinema(canvas,game,context),hud=aura(game,offlineDemo)

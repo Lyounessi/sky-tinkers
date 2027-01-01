@@ -8,23 +8,23 @@ The Awakening is an opt-in offline experiment. Archie carries the memories of an
 
 Expedition introduces the fiction. Workshop, The Lab, Proving Grounds, Unknown Skies and Challenge a Friend are future destinations. No publishing, accounts or social services were added. Live generation remains suspended.
 
-The seven Chromium captures in docs/review show a procedural interpretation. Remaining art needs include a weathered modular workshop and observatory kit with 1K color, normal and roughness maps, a 512px masked foliage atlas, and hand-painted 512px balloon and robot surface details. Preserve current collider and joint origins. The actual ferry pitches strongly because of its central tether. Keep its physics intact for review.
+The Chromium captures in docs/review show a procedural interpretation. Remaining art needs include a weathered modular workshop and observatory kit with 1K color, normal and roughness maps, a 512px masked foliage atlas, and hand-painted 512px balloon and robot surface details. Preserve current collider and joint origins.
+
+### PR 4 revision
+
+- The Cloud ferry now uses three upper-deck attachment points at -64, 0 and 64. The rider stays centered between the outer balloons. Each 120-unit rope pulls only when taut. Both renderers draw the moving anchors. The default crossing reached the portal on tick 271 with peak tilt 11.67 degrees. The deck remains free to rotate. A zero-lift control cannot win.
+- AURA labels local samples in the input and preview. Gemini remains disabled. Canvas remains the default and the fallback when WebGL 2 is unavailable.
+- Portrait framing brings the ledges closer and scales Archie's silhouette about his feet. Screenshots 08 and 09 show the same run before and after rotation from 360 x 800 to 800 x 360. These are Chromium viewport checks. Physical devices remain untested.
+- Low quality uses simpler lighting, fewer geometry segments, fewer cloud sprites and vegetation details, more batching and no multisample antialiasing. At 1100 x 620 CSS pixels with a 698 x 393 buffer, Chromium SwiftShader went from 188 to 126 draw calls, 141,288 to 54,004 triangles and 4.33 to 10.88 FPS. Each sample used 24 idle frame intervals after 65 warmup intervals. Hardware targets remain unverified.
 
 ### M3.V verification
 
-- 18 Vitest tests and 24 mocked API tests passed. TypeScript and the production build passed. The optional cinema chunk is 128.8 kB gzipped.
-- 10 Chromium scene and fallback checks passed. Rotation preserved the selected ferry. Geometry and texture counts remained stable across three retries at 360 x 800. This is a smoke check, not a complete GPU memory profile.
-- Low quality, Chromium SwiftShader software rasterization, 12 animation callbacks per idle sample. The adaptive drawing buffer may shrink during a sample.
+- 20 Vitest and 24 mocked API tests passed. TypeScript and the production build passed. Starlette emitted one existing deprecation warning.
+- The Chromium suite exercises the original Canvas flow, Sky Steps, WebGL, offline AURA, touch targets, rotation, repeated retry resource counts and Canvas fallback.
 
-| CSS viewport | Final buffer | FPS |
-| --- | --- | --- |
-| 360 x 800 | 306 x 680 | 5.96 |
-| 390 x 844 | 332 x 717 | 5.92 |
-| 768 x 1024 | 593 x 791 | 3.76 |
-| 1366 x 768 | 914 x 514 | 3.09 |
-| 1920 x 1080 | 914 x 514 | 3.03 |
+## Next milestone - M3.H - Player onboarding and Home Universe
 
-Both performance targets remain unverified on hardware. Profile on a physical Android phone, iPhone and GPU-equipped desktop before enabling by default. Portrait keeps the full crossing visible at the cost of a small Archie.
+Planned only. Introduce account creation and display names, guest access, player profiles and an interactive home universe. The planned destinations are Expedition, The Lab, Proving Grounds and Open World. M3.H has not started.
 
 ## Current progress
 

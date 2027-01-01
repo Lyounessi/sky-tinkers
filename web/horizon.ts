@@ -16,7 +16,7 @@ export function sky(f:Forge){
   for(let y=0;y<768;y++)for(let x=0;x<1024;x++){
     const u=x/1024,v=y/768
     let n=0
-    for(let s=1;s<=64;s*=2)n+=sample(u*s*6,v*s*9)/s
+    for(let s=1;s<=(f.low?16:64);s*=2)n+=sample(u*s*6,v*s*9)/s
     const ray=Math.atan2(v+.13,u-.29)
     const light=Math.min(1,.085/((u-.31)**2+(v+.1)**2+.04))
     const cloud=Math.min(1,Math.max(0,(n-.93+v*.3)*1.6))
@@ -73,13 +73,13 @@ export function horizon(f:Forge,scene:Node3,cx:number,cy:number){
     [-410,215,-240,1.35],[490,72,-110,1.55],[-70,-310,-105,.57],[320,700,-450,1.2]]){
     const island=group(far,x,y,z)
     island.scale.setScalar(s)
-    for(let i=0;i<32;i++){
+    for(let i=0;i<(f.low?14:32);i++){
       const dx=(rng()-.5)*195,h=(1.4-Math.abs(dx)/100)*rng()*150+30
       chip(island,ruins,dx,-h*.55,rng()*60,22,h*.53,28)
       box(island,blue,dx,-7,0,30,18,80)
     }
-    for(let i=0;i<4;i++)tower(x+(rng()-.5)*125*s,y,z,(.3+rng()*.85)*s)
-    if(z>=0)for(let j=0;j<18;j++){
+    for(let i=0;i<(f.low?2:4);i++)tower(x+(rng()-.5)*125*s,y,z,(.3+rng()*.85)*s)
+    if(z>=0)for(let j=0;j<(f.low?7:18);j++){
       const h=110+rng()*210
       box(streams,water,x-10+j*1.3,-h/2+y,0,1+rng()*1.8,h,1)
     }
@@ -95,13 +95,13 @@ export function horizon(f:Forge,scene:Node3,cx:number,cy:number){
   const map=own(new T.CanvasTexture(mist))
   const haze=own(new T.SpriteMaterial({map,opacity:.38,depthWrite:false,color:0xe0f8f6}))
   const clouds=group(scene,cx,cy,-350)
-  for(let i=0;i<66;i++){
+  for(let i=0;i<(f.low?13:66);i++){
     const sprite=new T.Sprite(haze)
     sprite.position.set(rng()*1400-700,rng()*345-350,rng()*510-320)
     sprite.scale.set(155+rng()*250,65+rng()*160,1)
     clouds.add(sprite)
   }
-  for(let j=0;j<22;j++){
+  for(let j=0;j<(f.low?5:22);j++){
     const s=new T.Sprite(haze)
     s.scale.set(160+rng()*150,110+rng()*85,1)
     s.position.set(rng()*980-490,-240-rng()*140,450+rng()*70)

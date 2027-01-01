@@ -87,12 +87,23 @@ export function compile(input:unknown, rules=level, world?:World) {
     bodies.set(p.id,p.kind==='box' ? Bodies.rectangle(x,y,p.w,p.h,options)
       : Bodies.circle(x,y,p.w/2,options))
   }
+  // A balloon pulls on the top of its deck, directly below its initial X.
+  // Matter rotates these body-local anchors with the hull during simulation.
+  function mooring(id:string,other:string){
+    const deck=bp.parts.find(p=>p.id===id)!
+    const balloon=bp.parts.find(p=>p.id===other)!
+    if(deck.kind!=='box' || balloon.kind!=='balloon' || balloon.y>=deck.y)return {x:0,y:0}
+    const edge=deck.w/2-3
+    return {x:Math.max(-edge,Math.min(edge,balloon.x-deck.x)),y:-deck.h/2}
+  }
   const links = bp.links.map(l=>{
     const bodyA=bodies.get(l.a)!, bodyB=bodies.get(l.b)!
     const axle=l.kind==='motor'||l.kind==='axle'
-    const pointA = axle ? Matter.Vector.sub(bodyB.position,bodyA.position) : {x:0,y:0}
+    const pointA = axle ? Matter.Vector.sub(bodyB.position,bodyA.position) :
+      l.kind==='rope'?mooring(l.a,l.b):{x:0,y:0}
+    const pointB=l.kind==='rope'?mooring(l.b,l.a):{x:0,y:0}
     const stiffness=l.kind==='spring'?Math.max(.01,Math.abs(l.power)):.95
-    const joint=Constraint.create({bodyA,bodyB,pointA,length:l.length,stiffness,damping:.08})
+    const joint=Constraint.create({bodyA,bodyB,pointA,pointB,length:l.length,stiffness,damping:.08})
     return {joint,bodyA,bodyB,l,stiffness}
   })
   function drive() {
@@ -114,7 +125,9 @@ export function compile(input:unknown, rules=level, world?:World) {
         bodyB.torque+=Math.max(-limit,Math.min(limit,error*bodyB.inertia*.002))
       }
       if(l.kind==='rope') {
-        const taut=Matter.Vector.magnitude(Matter.Vector.sub(bodyB.position,bodyA.position))>=l.length
+        const dx=bodyB.position.x+joint.pointB.x-bodyA.position.x-joint.pointA.x
+        const dy=bodyB.position.y+joint.pointB.y-bodyA.position.y-joint.pointA.y
+        const taut=dx*dx+dy*dy>=l.length*l.length
         joint.stiffness=taut?stiffness:0
         joint.damping=taut ? .08 : 0
       }

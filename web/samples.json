@@ -91,11 +91,11 @@
         "id": "p0",
         "kind": "balloon",
         "material": "fabric",
-        "x": -58,
-        "y": -151,
+        "x": -64,
+        "y": -138,
         "w": 44,
         "h": 44,
-        "power": 1.82,
+        "power": 1.805,
         "fixed": false
       },
       {
@@ -103,21 +103,21 @@
         "kind": "balloon",
         "material": "fabric",
         "x": 0,
-        "y": -151,
+        "y": -138,
         "w": 44,
         "h": 44,
-        "power": 1.82,
+        "power": 1.805,
         "fixed": false
       },
       {
         "id": "p2",
         "kind": "balloon",
         "material": "fabric",
-        "x": 58,
-        "y": -151,
+        "x": 64,
+        "y": -138,
         "w": 44,
         "h": 44,
-        "power": 1.82,
+        "power": 1.805,
         "fixed": false
       }
     ],
@@ -127,21 +127,21 @@
         "b": "p0",
         "kind": "rope",
         "power": 0,
-        "length": 142
+        "length": 120
       },
       {
         "a": "deck",
         "b": "p1",
         "kind": "rope",
         "power": 0,
-        "length": 142
+        "length": 120
       },
       {
         "a": "deck",
         "b": "p2",
         "kind": "rope",
         "power": 0,
-        "length": 142
+        "length": 120
       }
     ]
   }

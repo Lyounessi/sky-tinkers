@@ -19,8 +19,8 @@ export function aura(game:Game,demo:boolean){
         <button data-key="balloon">Cloud ferry</button>
       </div>
       <div class="entry">
-        <button class="voice" aria-expanded="false" aria-label="AURA invention palette"><i></i>AURA</button>
-        <input aria-label="Describe your invention" placeholder="Describe your invention..." maxlength="400">
+        <button class="voice" aria-expanded="false" aria-label="AURA invention palette"><i></i><span>AURA<small>Offline samples</small></span></button>
+        <input aria-label="Describe your invention" placeholder="Bridge, car or balloon..." maxlength="400">
         <button class="invent" aria-label="Invent">&#10095;</button>
       </div>
       <div class="actions">
@@ -42,7 +42,7 @@ export function aura(game:Game,demo:boolean){
     el('.launch').hidden=!ready || (!demo && !game.machine)
     el('.remove').hidden=!ready || !game.machine
     el('.retry').hidden=ready
-    status.textContent={ready:game.machine?.bp.name??'',running:'',won:'Observatory reached',fell:'Lost in the clouds',stuck:'Try another design'}[game.phase]
+    status.textContent={ready:game.machine?'Offline sample | '+game.machine.bp.name:'',running:'',won:'Observatory reached',fell:'Lost in the clouds',stuck:'Try another design'}[game.phase]
   }
   function choose(key:keyof typeof samples){
     if(game.phase!=='ready')return

@@ -7,12 +7,12 @@ export function random(seed:number){
 }
 
 // One set of GPU resources per scene. Moving assemblies only borrow them.
-export function forge(){
+export function forge(low=false){
   const resources=new Set<Node3>()
   function own<TAsset extends Node3>(v:TAsset){resources.add(v);return v}
   const rng=random(38)
   function surface(color:number,metal=0,grain=0,light=0){
-    const m=own(new T.MeshStandardMaterial({color,metalness:metal,roughness:metal?.4:.87,emissive:light}))
+    const m=low?own(new T.MeshLambertMaterial({color,emissive:light})):own(new T.MeshStandardMaterial({color,metalness:metal,roughness:metal?.4:.87,emissive:light}))
     if(grain){
       const c=document.createElement('canvas')
       c.width=c.height=128
@@ -23,7 +23,7 @@ export function forge(){
         ctx.fillRect(rng()*128,rng()*128,rng()*grain+1,1+rng()*2)
       }
       m.map=own(new T.CanvasTexture(c))
-      m.bumpMap=m.map
+      if(!low)m.bumpMap=m.map
       m.bumpScale=.35
     }
     return m
@@ -36,8 +36,8 @@ export function forge(){
   const teal=surface(0x267276,.3,4), red=surface(0xb22619,0,8)
   const glow=surface(0xaaffff,0,0,0x36faff),lamp=surface(0xffda80,0,0,0xff9f24)
   const cloth=surface(0xf1be6a,0,3),cream=surface(0xffe1ac,0,3)
-  const cube=own(new T.BoxGeometry()),ball=own(new T.SphereGeometry(1,18,12))
-  const shaft=own(new T.CylinderGeometry(1,1,1,16))
+  const cube=own(new T.BoxGeometry()),ball=own(new T.SphereGeometry(1,low?10:18,low?7:12))
+  const shaft=own(new T.CylinderGeometry(1,1,1,low?8:16))
   const shard=own(new T.DodecahedronGeometry(1,0))
   const blade=own(new T.OctahedronGeometry(1))
   const rings=new Map<number,Node3>()
@@ -58,7 +58,7 @@ export function forge(){
   }
   function ring(p:Node3,m:Node3,x:number,y:number,z:number,r:number,t:number){
     const ratio=Math.round(t/r*100)/100
-    if(!rings.has(ratio))rings.set(ratio,own(new T.TorusGeometry(1,ratio,6,40)))
+    if(!rings.has(ratio))rings.set(ratio,own(new T.TorusGeometry(1,ratio,low?4:6,low?20:40)))
     return mesh(p,rings.get(ratio),m,x,y,z,r,r,r)
   }
   const axis=new T.Vector3(0,1,0),dir=new T.Vector3()
@@ -96,7 +96,7 @@ export function forge(){
       buckets.get(k)!.push(o)
     })
     for(const parts of buckets.values()){
-      if(parts.length<3)continue
+      if(parts.length<(low?2:3))continue
       const first=parts[0]
       const inst=new T.InstancedMesh(first.geometry,first.material,parts.length)
       parts.forEach((o,i)=>{
@@ -112,7 +112,7 @@ export function forge(){
     root.removeFromParent()
   }
   function dispose(){for(const o of resources)o.dispose();resources.clear()}
-  return {own,surface,bronze,gold,iron,dark,wood,oak,rock,coal,stone,moss,leaf,teal,red,glow,lamp,cloth,cream,
+  return {low,own,surface,bronze,gold,iron,dark,wood,oak,rock,coal,stone,moss,leaf,teal,red,glow,lamp,cloth,cream,
     group,mesh,box,oval,rod,chip,bud,ring,align,line,gear,batch,release,dispose}
 }
 export type Forge=ReturnType<typeof forge>

@@ -34,11 +34,12 @@ test('AURA keeps the WebGL scene offline across rotation and retries',async({pag
     return {renderer,fps:12000/(performance.now()-start),pixels:[canvas.width,canvas.height]}
   })
   console.log(info.project.name,JSON.stringify(stats))
+  await expect(page.getByText('Offline samples',{exact:true})).toBeVisible()
   await control('AURA invention palette').click()
   await check()
   await control('Cloud ferry').click()
   await page.setViewportSize({width:height,height:width})
-  await expect(page.getByRole('status')).toHaveText('Cloud ferry')
+  await expect(page.getByRole('status')).toHaveText('Offline sample | Cloud ferry')
   await check()
   if(width===360){
     const render=()=>page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))

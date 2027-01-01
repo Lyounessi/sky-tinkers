@@ -23,3 +23,6 @@ body.cinematic{background:#172d30;color:#fff5dc;font-family:"Segoe UI",sans-seri
 
 body.cinematic:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 54%,#03131770 110%),radial-gradient(ellipse 45% 24% at top left,#080f14d6,transparent)}
 #aura{position:absolute;inset:0;z-index:2}
+
+#aura .voice small{display:block;font-size:10px;letter-spacing:.025em;color:#9cf2ea;white-space:nowrap}
+@media(max-width:500px){#aura .entry input{font-size:14px;padding:2px}#aura .voice{padding:2px}}

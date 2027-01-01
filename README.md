@@ -14,7 +14,7 @@ Use the origin printed by Vite (normally http://127.0.0.1:5173).
 
 - /?renderer=3d opens The Awakening. Tap AURA to select a sample or enter bridge, car or balloon and press Enter. Launch, Retry and Remove control the preview. This input only selects offline designs. No API server is needed.
 - /?renderer=3d&world=sky-steps opens the custom world.
-- Append &quality=low to disable shadows and reduce the pixel budget. Without WebGL 2, the original Canvas view loads. The default / keeps M2 behavior. Leave the API stopped for offline use.
+- Append &quality=low to simplify lighting and geometry, disable shadows and multisampling, and reduce the pixel budget. Without WebGL 2, the original Canvas view loads. The default / keeps M2 behavior. Leave the API stopped for offline use.
 - Run npm.cmd run e2e -- --project="chromium-*" with WebGL enabled. Tests use browser rendering, mocked APIs and canvas resource counters. The scene tests sample 12 animation frames and check touch sizes and rotation.
 
 The renderer uses the unmodified MIT-licensed [Three.js r160 ES module](https://github.com/mrdoob/three.js/blob/r160/build/three.module.min.js) under web/vendor with its license. Git blob 9807b610d02fd0a1833fa7ceae44239652c78f3c. No runtime CDN, concept backgrounds or downloaded art. The procedural sky, materials and assemblies are created locally. See [visual captures](docs/review/).
