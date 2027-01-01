@@ -1,6 +1,30 @@
 # Sky Tinkers project status
 
-January 1, 2027 | M3.1A | codex/m3-1a-world-engine
+January 1, 2027 | M3.V | codex/m3-v-cinematic-renderer
+
+## Echoes of Aether - M3.V visual review
+
+The Awakening is an opt-in offline experiment. Archie carries the memories of an engineer. AURA helps him reach a ruined observatory. The 3D renderer consumes puzzle geometry and runtime physics separately. The default renderer remains available until independent approval.
+
+Expedition introduces the fiction. Workshop, The Lab, Proving Grounds, Unknown Skies and Challenge a Friend are future destinations. No publishing, accounts or social services were added. Live generation remains suspended.
+
+The seven Chromium captures in docs/review show a procedural interpretation. Remaining art needs include a weathered modular workshop and observatory kit with 1K color, normal and roughness maps, a 512px masked foliage atlas, and hand-painted 512px balloon and robot surface details. Preserve current collider and joint origins. The actual ferry pitches strongly because of its central tether. Keep its physics intact for review.
+
+### M3.V verification
+
+- 18 Vitest tests and 24 mocked API tests passed. TypeScript and the production build passed. The optional cinema chunk is 128.8 kB gzipped.
+- 10 Chromium scene and fallback checks passed. Rotation preserved the selected ferry. Geometry and texture counts remained stable across three retries at 360 x 800. This is a smoke check, not a complete GPU memory profile.
+- Low quality, Chromium SwiftShader software rasterization, 12 animation callbacks per idle sample. The adaptive drawing buffer may shrink during a sample.
+
+| CSS viewport | Final buffer | FPS |
+| --- | --- | --- |
+| 360 x 800 | 306 x 680 | 5.96 |
+| 390 x 844 | 332 x 717 | 5.92 |
+| 768 x 1024 | 593 x 791 | 3.76 |
+| 1366 x 768 | 914 x 514 | 3.09 |
+| 1920 x 1080 | 914 x 514 | 3.03 |
+
+Both performance targets remain unverified on hardware. Profile on a physical Android phone, iPhone and GPU-equipped desktop before enabling by default. Portrait keeps the full crossing visible at the cost of a small Archie.
 
 ## Current progress
 
@@ -15,7 +39,7 @@ The original car spawns correctly. Blueprint x coordinates are relative to the s
 
 ## M3.1A - Dynamic World Engine and Camera Foundations
 
-Gates A and B are implemented for review. Stop here pending approval. No new dependencies or API changes.
+Gates A and B merged in PR #3, including seated portal validation. No new dependencies or API changes.
 
 - Puzzle JSON v1 carries stable terrain IDs, bounds, environment, spawn, portal and invention restrictions. The loader rejects unknown fields, including embedded solution data. Keep creator and player blueprints separate from puzzle definitions.
 - Draft validation permits missing objectives (null) and empty terrain. Playable validation requires supported spawn, separate portal and nonoverlapping geometry. M4 will own publishable validation and creator verification.
@@ -24,7 +48,7 @@ Gates A and B are implemented for review. Stop here pending approval. No new dep
 
 ### Checks
 
-- 15 web tests and 24 mocked API tests passed. Type checking and production build passed. One Starlette deprecation warning remains.
+- 18 web tests and 24 mocked API tests passed. Type checking and production build passed. One Starlette deprecation warning remains.
 - Chromium covers the original invention flow and Sky Steps across five viewport sizes. Real-device checks remain pending.
 
 ## Later Lab work (not authorized yet)
