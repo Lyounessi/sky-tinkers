@@ -54,6 +54,8 @@ export function validate(input:unknown, rules=level, world?:World) {
   check(seat===null || (deck && !deck.fixed && deck.kind==='box' && deck.w>=44 && Math.abs(deck.x)<=80))
   const x = deck?.x ?? 0
   const y = deck ? deck.y-deck.h/2-22 : -22
+  const spawn={x:x+rules.start,y:y+offset}
+  check(!world || !overlaps({...spawn,width:44,height:44},world.portal))
   check(y>=rules.top+22 && y<=-22 && clear(x,y,44,44))
   for(const p of parts) check(Math.abs(p.x-x)>=p.w/2+22 || Math.abs(p.y-y)>=p.h/2+22)
   const pairs = new Set<string>()
@@ -72,7 +74,7 @@ export function validate(input:unknown, rules=level, world?:World) {
       wheels.add(b.id)
     } else check(['rope','spring'].includes(l.kind) && l.length>=8 && l.length<=240)
   }
-  return {bp,spawn:{x:x+rules.start,y:y+offset}}
+  return {bp,spawn}
 }
 
 export function compile(input:unknown, rules=level, world?:World) {

@@ -97,3 +97,34 @@ test('restriction failures leave the current preview intact',()=>{
   world.objects.push({id:'block',type:'obstacle',x:0,y:10,width:40,height:20})
   expect(()=>new Game(world,samples.bridge)).toThrow()
 })
+
+test('a seated spawn inside a custom portal rejects the car and preserves the bridge',()=>{
+  const world=structuredClone(crossing)
+  world.portal={x:-260,y:-82,width:36,height:36}
+  const game=new Game(world,samples.bridge)
+  const preview=game.engine
+  expect(()=>game.replace(samples.car)).toThrow('Unsafe design')
+  expect(game.engine).toBe(preview)
+  expect(game.machine!.bp).toEqual(samples.bridge)
+  expect(game.phase).toBe('ready')
+  expect(()=>new Game(world,samples.car)).toThrow('Unsafe design')
+})
+
+test('custom elevated terrain rejects partial seated overlap but permits edge contact',()=>{
+  const world=parseWorld(steps)
+  world.portal={x:-301,y:-122,width:36,height:36}
+  expect(()=>new Game(world,samples.car)).toThrow('Unsafe design')
+  world.portal.x=-300
+  expect(new Game(world,samples.car).archie.position).toEqual({x:-340,y:-122})
+})
+
+test('a nearby portal can be reached by driving after launch',()=>{
+  const world=structuredClone(crossing)
+  world.portal={x:-210,y:-82,width:36,height:36}
+  const game=new Game(world,samples.car)
+  game.run()
+  game.step()
+  expect(game.phase).toBe('running')
+  expect(finish(game).phase).toBe('won')
+  expect(game.archie.position.x).toBeGreaterThan(-260)
+})
