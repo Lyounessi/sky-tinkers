@@ -1,3 +1,5 @@
+import type { Camera } from './camera'
+import type { World } from './world'
 import type { Machine } from './machine'
 import type { Phase } from './game'
 
@@ -164,8 +166,12 @@ export function illustrator(canvas: HTMLCanvasElement) {
     c.restore()
   }
 
-  return (w:number,h:number,t:number,scale:number,pan:number,x:number,y:number,
-    gap:number,goal:number,machine:Machine|undefined,phase:Phase) => {
+  return (w:number,h:number,t:number,view:Camera,x:number,y:number,
+    world:World,machine:Machine|undefined,phase:Phase) => {
+    const {scale,origin}=view
+    const pan=view.pan.x
+    const goal=world.portal.x
+
     c.lineJoin='round'
     c.fillStyle=gradient(0,h,'#459ece','#99e1ec','#ffe9bd','#ffa578')
     c.fillRect(0,0,w,h)
@@ -188,11 +194,29 @@ export function illustrator(canvas: HTMLCanvasElement) {
     balloon(w*.14-pan*.12,h*.29+Math.sin(t)*5,Math.min(w/1050,h/900))
     balloon(w*.91,h*.2+Math.cos(t)*4,Math.min(w/1900,h/1650))
     c.save()
-    c.translate(w/2-pan*scale,h*.54)
+    c.translate(origin.x,origin.y)
     c.scale(scale,scale)
-    island(-gap-155,t)
-    island(gap+155,t)
-    portal(goal,t)
+    for(const o of world.objects) {
+      c.save()
+      c.translate(o.x,o.y-o.height/2)
+      if(o.type==='island') {
+        c.scale(o.width/310,o.height/100)
+        island(0,t)
+      } else {
+        const beam=o.type==='platform'
+        const half=o.width/2
+        box(-half,0,o.width,o.height,4,gradient(0,o.height,
+          beam?cream:gold,beam?'#c97838':'#a64030',ink),2)
+        for(const sign of [-1,1]) oval(sign*(half-5),o.height/2,2,2,cream,1)
+      }
+      c.restore()
+    }
+    c.save()
+    c.translate(goal,world.portal.y)
+    c.scale(world.portal.width/36,world.portal.height/100)
+    c.translate(0,50)
+    portal(0,t)
+    c.restore()
     if(machine) {
       for(const {bodyA,bodyB,l} of machine.links) {
         c.beginPath()
@@ -231,7 +255,7 @@ export function illustrator(canvas: HTMLCanvasElement) {
     robot(x,y,t,phase)
     for(let i=0;i<55;i++) {
       const u=goal+80*Math.sin(i*31+t)+ (phase==='won'?Math.sin(i)*200:0)
-      const v=10-((i*37+t*32)%210)
+      const v=world.portal.y+60-((i*37+t*32)%210)
       const r=2+Math.sin(i+t*3)
       oval(u,v,r,r,cream)
     }

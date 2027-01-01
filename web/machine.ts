@@ -1,4 +1,5 @@
 import Matter from 'matter-js'
+import { overlaps, type World } from './world'
 import level from './level.json'
 import samples from './samples.json'
 
@@ -16,7 +17,16 @@ function fields(obj:object, keys:string) {
 }
 
 // Revalidate at the browser boundary, including locally loaded designs.
-export function validate(input:unknown, rules=level) {
+export function validate(input:unknown, rules=level, world?:World) {
+  const offset=(world?.spawn.y ?? -22)+22
+  function clear(x:number,y:number,width:number,height:number) {
+    if(!world) return y+height/2<=0 || x-width/2>=-rules.gap-rules.start
+    const rect={x:x+rules.start,y:y+offset,width,height}
+    const b=world.bounds
+    return rect.x-width/2>=b.left && rect.x+width/2<=b.right
+      && rect.y-height/2>=b.top && rect.y+height/2<=b.bottom
+      && !world.objects.some(o=>overlaps(o,rect))
+  }
   const bp = input as Blueprint
   fields(bp,'links name parts seat')
   const {name,parts,links,seat} = bp
@@ -34,7 +44,7 @@ export function validate(input:unknown, rules=level) {
     check(Math.min(w,h)>=8 && Math.max(w,h)<=rules.maxSize
       && w*h*rules.density[material as keyof typeof rules.density]<=rules.maxMass
       && x-w/2>=rules.left && x+w/2<=rules.right && y-h/2>=rules.top && y+h/2<=rules.bottom
-      && (y+h/2<=0 || x-w/2>=-rules.gap-rules.start)
+      && clear(x,y,w,h)
       && (kind==='box' || (!fixed && w===h))
       && power>=0 && power<=(kind==='balloon'?rules.maxPower:0))
     for (const q of seen.values()) check(Math.abs(x-q.x)*2>=w+q.w || Math.abs(y-q.y)*2>=h+q.h)
@@ -44,7 +54,9 @@ export function validate(input:unknown, rules=level) {
   check(seat===null || (deck && !deck.fixed && deck.kind==='box' && deck.w>=44 && Math.abs(deck.x)<=80))
   const x = deck?.x ?? 0
   const y = deck ? deck.y-deck.h/2-22 : -22
-  check(y>=rules.top+22 && y<=-22)
+  const spawn={x:x+rules.start,y:y+offset}
+  check(!world || !overlaps({...spawn,width:44,height:44},world.portal))
+  check(y>=rules.top+22 && y<=-22 && clear(x,y,44,44))
   for(const p of parts) check(Math.abs(p.x-x)>=p.w/2+22 || Math.abs(p.y-y)>=p.h/2+22)
   const pairs = new Set<string>()
   const wheels = new Set<string>()
@@ -62,18 +74,18 @@ export function validate(input:unknown, rules=level) {
       wheels.add(b.id)
     } else check(['rope','spring'].includes(l.kind) && l.length>=8 && l.length<=240)
   }
-  return {bp,spawn:{x:x+rules.start,y}}
+  return {bp,spawn}
 }
 
-export function compile(input:unknown, rules=level) {
-  const {bp,spawn} = validate(input,rules)
+export function compile(input:unknown, rules=level, world?:World) {
+  const {bp,spawn} = validate(input,rules,world)
   const bodies = new Map<string,Matter.Body>()
   for (const p of bp.parts) {
     const options = {isStatic:p.fixed, friction:.85,
       density:rules.density[p.material as keyof typeof rules.density]}
-    const x=rules.start+p.x
-    bodies.set(p.id,p.kind==='box' ? Bodies.rectangle(x,p.y,p.w,p.h,options)
-      : Bodies.circle(x,p.y,p.w/2,options))
+    const x=rules.start+p.x, y=p.y+(world?.spawn.y ?? -22)+22
+    bodies.set(p.id,p.kind==='box' ? Bodies.rectangle(x,y,p.w,p.h,options)
+      : Bodies.circle(x,y,p.w/2,options))
   }
   const links = bp.links.map(l=>{
     const bodyA=bodies.get(l.a)!, bodyB=bodies.get(l.b)!
@@ -111,3 +123,8 @@ export function compile(input:unknown, rules=level) {
   return {bp,spawn,bodies,links,drive}
 }
 export type Machine = ReturnType<typeof compile>
+
+export function compileForWorld(input:unknown,world:World) {
+  const rules={...level,...world.rules,...world.environment,start:world.spawn.x}
+  return compile(structuredClone(input),rules,world)
+}
